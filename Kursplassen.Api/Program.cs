@@ -1,4 +1,11 @@
+using Kursplassen.Api.Data;
+using Microsoft.EntityFrameworkCore;
 var builder = WebApplication.CreateBuilder(args);
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
+                       ?? throw new InvalidOperationException("Connection string 'DefaultConnection' is missing.");
+
+builder.Services.AddDbContext<KursplassenDbContext>(options =>
+    options.UseMySQL(connectionString));
 
 // Add services to the container.
 
