@@ -6,7 +6,7 @@ namespace Kursplassen.Api.Data;
 
 public static class SeedData
 {
-    public const string TestPassword = "passord123!";
+    public const string TestPassword = "Passord123!";
 
     public static async Task SeedAsync(KursplassenDbContext db)
     {
@@ -17,7 +17,7 @@ public static class SeedData
 
         var hasher = new PasswordHasher<User>();
         var now = DateTime.UtcNow;
-        
+
         var ida = CreateUser("Ida Hansen", "ida@example.com", UserRole.Instructor);
         var omar = CreateUser("Omar Ali", "omar@example.com", UserRole.Instructor);
         var nora = CreateUser("Nora Berg", "nora@example.com", UserRole.Participant);
@@ -26,7 +26,7 @@ public static class SeedData
         var jonas = CreateUser("Jonas Lund", "jonas@example.com", UserRole.Participant);
 
         db.Users.AddRange(ida, omar, nora, emil, sara, jonas);
-        
+
         var today = now.Date;
 
         var python = CreateCourse(ida, "Grunnleggende Python",
@@ -60,7 +60,14 @@ public static class SeedData
             "Nettbasert", 6, CourseStatus.Published);
 
         db.Courses.AddRange(python, sql, restApi, git, docker, security);
-        
+
+        db.Registrations.AddRange(
+            CreateRegistration(python, nora),
+            CreateRegistration(python, emil),
+            CreateRegistration(sql, nora),
+            CreateRegistration(sql, sara),
+            CreateRegistration(security, jonas, cancelled: true));
+
         await db.SaveChangesAsync();
 
         User CreateUser(string displayName, string email, UserRole role)
@@ -76,6 +83,7 @@ public static class SeedData
             user.PasswordHash = hasher.HashPassword(user, TestPassword);
             return user;
         }
+
         Course CreateCourse(User owner, string title, string description,
             DateTime startsAtUtc, DateTime endsAtUtc, string location,
             uint capacity, CourseStatus status)
@@ -94,19 +102,19 @@ public static class SeedData
                 CreatedAtUtc = now,
                 UpdatedAtUtc = now
             };
-            
-            Registration CreateRegistration(Course course, User participant, bool cancelled = false)
+        }
+
+        Registration CreateRegistration(Course course, User participant, bool cancelled = false)
+        {
+            return new Registration
             {
-                return new Registration
-                {
-                    Id = Guid.NewGuid(),
-                    Course = course,
-                    Participant = participant,
-                    RegisteredAtUtc = now,
-                    CancelledAtUtc = cancelled ? now : null,
-                    ActiveParticipantUserId = cancelled ? null : participant.Id
-                };
-            }
+                Id = Guid.NewGuid(),
+                Course = course,
+                Participant = participant,
+                RegisteredAtUtc = now,
+                CancelledAtUtc = cancelled ? now : null,
+                ActiveParticipantUserId = cancelled ? null : participant.Id
+            };
         }
     }
 }
