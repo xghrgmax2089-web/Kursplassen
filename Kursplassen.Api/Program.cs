@@ -1,4 +1,3 @@
-using Scalar.AspNetCore;
 using Kursplassen.Api.Data;
 using Microsoft.EntityFrameworkCore;
 var builder = WebApplication.CreateBuilder(args);
@@ -27,8 +26,13 @@ using (var scope = app.Services.CreateScope())
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
-    app.MapScalarApiReference();
+    app.UseSwaggerUI(options =>
+    {
+        options.SwaggerEndpoint("/openapi/v1.json", "Kursplassen API");
+        options.DocumentTitle = "Kursplassen API";
+    });
 }
+
 
 app.UseHttpsRedirection();
 

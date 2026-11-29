@@ -26,6 +26,7 @@ public static class SeedData
         var Sasha = CreateUser("Sasha Wronski", "Sashaaa@hotmail.com", UserRole.Participant);
 
         db.Users.AddRange(Ryan, Hedda, Mariona, Leon, William, Sasha);
+        
         await db.SaveChangesAsync();
 
         User CreateUser(string displayName, string email, UserRole role)
