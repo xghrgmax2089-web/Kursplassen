@@ -13,6 +13,7 @@
           <PrivateAssets>all</PrivateAssets>
         </PackageReference>
         <PackageReference Include="MySql.EntityFrameworkCore" Version="10.0.12" />
+        <PackageReference Include="Scalar.AspNetCore" Version="3.3.0" />
     </ItemGroup>
 
 </Project>
