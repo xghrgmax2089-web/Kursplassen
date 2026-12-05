@@ -1,12 +1,13 @@
-using System.Text;                                   
+using System.Text;
 using Kursplassen.Api.Data;
-using Kursplassen.Api.Entities;                      
-using Kursplassen.Api.Services;                      
-using Kursplassen.Api.Services.Interfaces;           
-using Microsoft.AspNetCore.Authentication.JwtBearer; 
-using Microsoft.AspNetCore.Identity;                 
+using Kursplassen.Api.Entities;
+using Kursplassen.Api.Middleware;                   
+using Kursplassen.Api.Services;
+using Kursplassen.Api.Services.Interfaces;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.IdentityModel.Tokens;                
+using Microsoft.IdentityModel.Tokens;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -19,6 +20,9 @@ builder.Services.AddDbContext<KursplassenDbContext>(options =>
 builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
 builder.Services.AddScoped<ITokenService, TokenService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
+
+builder.Services.AddProblemDetails();                              
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();  
 
 // JWT-autentisering
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
@@ -43,6 +47,8 @@ builder.Services.AddControllers();
 builder.Services.AddOpenApi();
 
 var app = builder.Build();
+
+app.UseExceptionHandler();                                        
 
 using (var scope = app.Services.CreateScope())
 {
