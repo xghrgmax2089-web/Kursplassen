@@ -1,6 +1,118 @@
-@Kursplassen.Api_HostAddress = http://localhost:5113
+@host = http://localhost:5113
 
-GET {{Kursplassen.Api_HostAddress}}/weatherforecast/
-Accept: application/json
+### Login as Ida (instructor)
+POST {{host}}/api/auth/login
+Content-Type: application/json
 
-###
+{
+  "email": "ida@example.com",
+  "password": "Passord123!"
+}
+
+> {% client.global.set("idaToken", response.body.token); %}
+
+### Login as Nora (participant)
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "nora@example.com",
+  "password": "Passord123!"
+}
+
+> {% client.global.set("noraToken", response.body.token); %}
+
+### Course list: only published, upcoming courses
+GET {{host}}/api/courses
+
+> {%
+    const courses = response.body;
+    client.global.set("pythonId", courses.find(c => c.title === "Grunnleggende Python").id);
+    client.global.set("sqlId", courses.find(c => c.title === "Introduksjon til SQL").id);
+%}
+
+### Course details: SQL is full (2 of 2 seats)
+GET {{host}}/api/courses/{{sqlId}}
+
+### Create course without token 401
+POST {{host}}/api/courses
+Content-Type: application/json
+
+{
+  "title": "Test course",
+  "description": "A course for testing.",
+  "startsAtUtc": "2027-01-15T09:00:00Z",
+  "endsAtUtc": "2027-01-15T12:00:00Z",
+  "location": "Online",
+  "capacity": 5,
+  "status": "Published"
+}
+
+### Create course as participant 403
+POST {{host}}/api/courses
+Authorization: Bearer {{noraToken}}
+Content-Type: application/json
+
+{
+  "title": "Test course",
+  "description": "A course for testing.",
+  "startsAtUtc": "2027-01-15T09:00:00Z",
+  "endsAtUtc": "2027-01-15T12:00:00Z",
+  "location": "Online",
+  "capacity": 5,
+  "status": "Published"
+}
+
+### Create course as instructor 201
+POST {{host}}/api/courses
+Authorization: Bearer {{idaToken}}
+Content-Type: application/json
+
+{
+  "title": "Test course",
+  "description": "A course for testing.",
+  "startsAtUtc": "2027-01-15T09:00:00Z",
+  "endsAtUtc": "2027-01-15T12:00:00Z",
+  "location": "Online",
+  "capacity": 5,
+  "status": "Published"
+}
+
+> {% client.global.set("newCourseId", response.body.id); %}
+
+### Validation error: empty title, zero capacity and end before start 400
+POST {{host}}/api/courses
+Authorization: Bearer {{idaToken}}
+Content-Type: application/json
+
+{
+  "title": "",
+  "description": "Invalid course.",
+  "startsAtUtc": "2027-01-15T12:00:00Z",
+  "endsAtUtc": "2027-01-15T09:00:00Z",
+  "location": "Online",
+  "capacity": 0
+}
+
+### Ida tries to update Omar's SQL course 403
+PUT {{host}}/api/courses/{{sqlId}}
+Authorization: Bearer {{idaToken}}
+Content-Type: application/json
+
+{
+  "title": "Hijacked course",
+  "description": "This should not work.",
+  "startsAtUtc": "2027-01-15T09:00:00Z",
+  "endsAtUtc": "2027-01-15T12:00:00Z",
+  "location": "Online",
+  "capacity": 5,
+  "status": "Published"
+}
+
+### Ida tries to delete her Python course with active registrations 409
+DELETE {{host}}/api/courses/{{pythonId}}
+Authorization: Bearer {{idaToken}}
+
+### Ida deletes the new test course 204
+DELETE {{host}}/api/courses/{{newCourseId}}
+Authorization: Bearer {{idaToken}}
