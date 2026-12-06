@@ -1,7 +1,8 @@
 using System.Text;
+using System.Text.Json.Serialization;                             
 using Kursplassen.Api.Data;
 using Kursplassen.Api.Entities;
-using Kursplassen.Api.Middleware;                   
+using Kursplassen.Api.Middleware;
 using Kursplassen.Api.Services;
 using Kursplassen.Api.Services.Interfaces;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -20,9 +21,10 @@ builder.Services.AddDbContext<KursplassenDbContext>(options =>
 builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
 builder.Services.AddScoped<ITokenService, TokenService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.AddScoped<ICourseService, CourseService>();       
 
-builder.Services.AddProblemDetails();                              
-builder.Services.AddExceptionHandler<GlobalExceptionHandler>();  
+builder.Services.AddProblemDetails();
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 
 // JWT-autentisering
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
@@ -43,12 +45,15 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     });
 builder.Services.AddAuthorization();
 
-builder.Services.AddControllers();
+builder.Services.AddControllers()                                  
+    .AddJsonOptions(options =>
+        options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 builder.Services.AddOpenApi();
 
 var app = builder.Build();
 
-app.UseExceptionHandler();                                        
+app.UseExceptionHandler();
+app.UseStatusCodePages();                                         
 
 using (var scope = app.Services.CreateScope())
 {
