@@ -1,6 +1,7 @@
 using Kursplassen.Api.Exceptions;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace Kursplassen.Api.Middleware;
 
@@ -23,6 +24,8 @@ public class GlobalExceptionHandler : IExceptionHandler
         var (statusCode, title) = exception switch
         {
             AppException appException => (appException.StatusCode, appException.Message),
+            DbUpdateConcurrencyException => (StatusCodes.Status409Conflict,                 
+                "The resource was changed by another request. Please try again."),           
             _ => (StatusCodes.Status500InternalServerError, "An unexpected error occurred.")
         };
 

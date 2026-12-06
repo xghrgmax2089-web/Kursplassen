@@ -58,9 +58,9 @@ public class CourseConfiguration : IEntityTypeConfiguration<Course>
 
         builder.Property(c => c.UpdatedAtUtc)
             .HasColumnName("updated_at_utc")
-            .HasColumnType("datetime(6)");
+            .HasColumnType("datetime(6)")
+            .IsConcurrencyToken();
 
-        // Relasjon: en instruktør eier mange kurs
         builder.HasOne(c => c.Owner)
             .WithMany(u => u.OwnedCourses)
             .HasForeignKey(c => c.OwnerUserId)

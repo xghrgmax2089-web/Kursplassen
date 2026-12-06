@@ -69,6 +69,7 @@ namespace Kursplassen.Api.Data.Migrations
                         .HasColumnName("title");
 
                     b.Property<DateTime>("UpdatedAtUtc")
+                        .IsConcurrencyToken()
                         .HasColumnType("datetime(6)")
                         .HasColumnName("updated_at_utc");
 
