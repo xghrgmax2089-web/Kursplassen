@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.RateLimiting;  
 using Kursplassen.Api.DTOs.Auth;
 using Kursplassen.Api.Services.Interfaces;
 using Microsoft.AspNetCore.Mvc;
@@ -6,6 +7,7 @@ namespace Kursplassen.Api.Controllers;
 
 [ApiController]
 [Route("api/auth")]
+[EnableRateLimiting("auth")]
 public class AuthController : ControllerBase
 {
     private readonly IAuthService _authService;
