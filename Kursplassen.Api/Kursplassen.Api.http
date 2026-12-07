@@ -116,3 +116,132 @@ Authorization: Bearer {{idaToken}}
 ### Ida deletes the new test course 204
 DELETE {{host}}/api/courses/{{newCourseId}}
 Authorization: Bearer {{idaToken}}
+
+
+### ------- Registrations ---------
+
+### Login as Emil (participant)
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "emil@example.com",
+  "password": "Passord123!"
+}
+
+> {% client.global.set("emilToken", response.body.token); %}
+
+### Register without token 401
+POST {{host}}/api/courses/{{pythonId}}/registrations
+
+### Instructor cannot register 403
+POST {{host}}/api/courses/{{pythonId}}/registrations
+Authorization: Bearer {{idaToken}}
+
+### SQL is full (2 of 2): Emil is rejected 409
+POST {{host}}/api/courses/{{sqlId}}/registrations
+Authorization: Bearer {{emilToken}}
+
+### Nora is already registered for Python 409
+POST {{host}}/api/courses/{{pythonId}}/registrations
+Authorization: Bearer {{noraToken}}
+
+### Nora's registrations with course info 200
+GET {{host}}/api/registrations/mine
+Authorization: Bearer {{noraToken}}
+
+> {%
+    const sqlRegistration = response.body.find(r => r.courseTitle === "Introduksjon til SQL" && r.isActive);
+    client.global.set("noraSqlRegistrationId", sqlRegistration.id);
+%}
+
+### Emil's registrations 200
+GET {{host}}/api/registrations/mine
+Authorization: Bearer {{emilToken}}
+
+> {%
+    const pythonRegistration = response.body.find(r => r.courseTitle === "Grunnleggende Python" && r.isActive);
+    client.global.set("emilPythonRegistrationId", pythonRegistration.id);
+%}
+
+### Nora tries to cancel Emil's registration 403
+DELETE {{host}}/api/registrations/{{emilPythonRegistrationId}}
+Authorization: Bearer {{noraToken}}
+
+### Nora cancels her SQL registration 204
+DELETE {{host}}/api/registrations/{{noraSqlRegistrationId}}
+Authorization: Bearer {{noraToken}}
+
+### Nora cancels the same registration again 409
+DELETE {{host}}/api/registrations/{{noraSqlRegistrationId}}
+Authorization: Bearer {{noraToken}}
+
+### The seat is free again: SQL shows 1 available seat
+GET {{host}}/api/courses/{{sqlId}}
+
+### Nora registers for SQL again 201
+POST {{host}}/api/courses/{{sqlId}}/registrations
+Authorization: Bearer {{noraToken}}
+
+### Ida creates a draft course
+POST {{host}}/api/courses
+Authorization: Bearer {{idaToken}}
+Content-Type: application/json
+
+{
+  "title": "Draft course",
+  "description": "Not published yet.",
+  "startsAtUtc": "2027-02-01T09:00:00Z",
+  "endsAtUtc": "2027-02-01T12:00:00Z",
+  "location": "Online",
+  "capacity": 5,
+  "status": "Draft"
+}
+
+> {% client.global.set("draftId", response.body.id); %}
+
+### Register for a draft course 404
+POST {{host}}/api/courses/{{draftId}}/registrations
+Authorization: Bearer {{noraToken}}
+
+### Ida creates a cancelled course
+POST {{host}}/api/courses
+Authorization: Bearer {{idaToken}}
+Content-Type: application/json
+
+{
+  "title": "Cancelled course",
+  "description": "This course was cancelled.",
+  "startsAtUtc": "2027-02-02T09:00:00Z",
+  "endsAtUtc": "2027-02-02T12:00:00Z",
+  "location": "Online",
+  "capacity": 5,
+  "status": "Cancelled"
+}
+
+> {% client.global.set("cancelledId", response.body.id); %}
+
+### Register for a cancelled course 404
+POST {{host}}/api/courses/{{cancelledId}}/registrations
+Authorization: Bearer {{noraToken}}
+
+### Ida creates a course that has already started
+POST {{host}}/api/courses
+Authorization: Bearer {{idaToken}}
+Content-Type: application/json
+
+{
+  "title": "Started course",
+  "description": "This course is already running.",
+  "startsAtUtc": "2026-01-10T09:00:00Z",
+  "endsAtUtc": "2026-01-10T12:00:00Z",
+  "location": "Online",
+  "capacity": 5,
+  "status": "Published"
+}
+
+> {% client.global.set("startedId", response.body.id); %}
+
+### Register for a course that has started 409
+POST {{host}}/api/courses/{{startedId}}/registrations
+Authorization: Bearer {{noraToken}}
