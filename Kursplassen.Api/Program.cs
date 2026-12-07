@@ -26,6 +26,8 @@ builder.Services.AddScoped<IRegistrationService, RegistrationService>();
 
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+builder.Services.AddHealthChecks()
+    .AddDbContextCheck<KursplassenDbContext>();
 
 // JWT-autentisering
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
@@ -79,5 +81,6 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
+app.MapHealthChecks("/health");
 
 app.Run();
