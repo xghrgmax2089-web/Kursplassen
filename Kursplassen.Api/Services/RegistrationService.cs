@@ -112,6 +112,13 @@ public class RegistrationService : IRegistrationService
         {
             throw new ConflictException("You already have an active registration for this course.");
         }
+        var activeCount = await _db.Registrations
+            .CountAsync(r => r.CourseId == courseId && r.CancelledAtUtc == null);
+
+        if (activeCount >= course.Capacity)
+        {
+            throw new ConflictException("Course is full.");
+        }
 
         var registration = new Registration
         {
