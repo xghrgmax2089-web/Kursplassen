@@ -18,9 +18,7 @@ public class CourseRequest : IValidatableObject
     [Required]
     public DateTime? EndsAtUtc { get; set; }
 
-    [Required]
-    [StringLength(180)]
-    public string Location { get; set; }
+    [Required] [StringLength(180)] public string Location { get; set; } = string.Empty;
     
     [Range(1, 10000)]
     public int Capacity { get; set; }
