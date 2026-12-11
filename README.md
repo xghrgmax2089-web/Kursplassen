@@ -299,4 +299,4 @@ Det er et viktig verktøy å forstå. Man må også velge å lære og ikke la de
 
 ## Video
 
-Videoen ligger i rotmappa i ZIP-filen: `Kursplassen_video.mov`.
+Videoen ligger i rotmappa i ZIP-filen: `Kursplassen_video.mp4`.
