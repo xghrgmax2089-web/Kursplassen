@@ -1,4 +1,4 @@
-Chrisitan_Perez_Wang     
+Christian_Perez_Wang     
 # Kursplassen API 11.12.2026
 
 REST API for kurs og påmeldinger, laget som individuell eksamen i Emne 3 – Avansert backend-programmering.
